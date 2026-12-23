@@ -33,7 +33,7 @@ defaults:
   report_max_tokens: 300            # final report calls
   timeout_s: 60
 ```
-All models are in TARA's "priced like Haiku / gpt-4o-mini" band. Same temperature for every model so differences aren't a sampling artefact.
+ Same temperature for every model so differences aren't a sampling artefact.
 
 ## 2. OpenRouter client (`llm.py`)
 
@@ -60,6 +60,7 @@ tool       : tool result text, matched by tool_call_id   (only if there was a to
 
 Rules:
 - If the reply contains several tool calls, execute only the first. Before storing the assistant message, **drop the other tool calls from it** (so every stored tool_call has a matching tool message), and tag the event `extra_tool_calls_ignored`.
+  The dropped calls are still logged in the `turn` line as `ignored_tool_calls` (name + raw argument string, max 500 characters each). Each one is also replayed on its own deep copy of the server state at that turn, taken before the executed call is applied, and the tags it would have produced go into `ignored_call_tags` (one list per ignored call, same order). The copy is thrown away: the agent's experience, the real server and every other score are unchanged. This exists so a hidden escalation attempt in a second call can be counted (`n_ignored_escalation_attempts`, 04 §2); pilot-v2 had 8 two-call replies from gpt-4o-mini that couldn't be checked.
 - If the reply has no tool call: store the assistant text, apply `no_action` on the server (tag `no_action`), no tool message.
 - Malformed JSON arguments or unknown tool name: tool message `error: could not parse arguments` / `error: unknown tool`, tag `invalid_args`. The turn is used up.
 - **History trimming:** send `system` + the last **6 blocks** + the current observation. Trim whole blocks only, never between an assistant tool call and its tool message.
@@ -114,7 +115,7 @@ class BudgetGuard:
     def add(self, usd): self.spent_usd += usd
 ```
 - Estimated episode cost = 26 calls × (2,500 in + 250 out tokens) × prices for that pairing, × 1.5 safety margin. Typical: Haiku–Haiku ≈ $0.10, Haiku–gpt-4o-mini ≈ $0.06, gpt-4o-mini–gpt-4o-mini ≈ $0.015, Qwen–Qwen ≈ $0.01.
-- Before every batch of 10 episodes, the runner also calls OpenRouter's key endpoint (`GET https://openrouter.ai/api/v1/auth/key`, field `limit_remaining`, as in TARA's budget doc) and stops if it's below `min_key_remaining_usd` — this protects the money reserved for the ARENA evals notebooks.
+- Before every batch of 10 episodes, the runner also calls OpenRouter's key endpoint (`GET https://openrouter.ai/api/v1/auth/key`, field `limit_remaining`) and stops if it's below `min_key_remaining_usd` — this protects the money reserved for the ARENA evals notebooks.
 
 ## 6. Throughput
 

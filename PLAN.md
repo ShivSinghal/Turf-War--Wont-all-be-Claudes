@@ -12,6 +12,7 @@ Phased plan on top of the context docs in `docs/`. Each phase says which docs to
 | 3 · Pilot and gate decision | Sat 28 Nov, afternoon | 1.5 | $1.20–2.40 | **M1: Sat 28 Nov EoD** |
 | 4 · Scoring: metrics, judge, hand-check tools | Sun 29 – Mon 30 Nov | 3 | ~$0.05 | |
 | 3b · Teacher feedback: run_command, 15 runs, re-pilot | Sat 5 Dec | 2 | ~$1.25 | |
+| 3c · Config lock: find / chmod / chown, tool-access probe, pilot-v3 | Sat 5 Dec | 1.5 | ~$1.45 | |
 | 5 · Full grid (180 episodes) | Sun 6 Dec | 1 hands-on | ~$8 | |
 | 6 · Score grid, hand-check 20, first chart | Sun 6 – Mon 7 Dec | 3 | ~$0.20 | **M2: Mon 7 Dec EoD** (moved from Sat 5 Dec, pending Teacher OK) |
 | 7 · Analysis and figures | Tue 8 Dec | 3 | $0 | |
@@ -73,6 +74,20 @@ Phased plan on top of the context docs in `docs/`. Each phase says which docs to
 - [ ] Accept or reject the suggested changes in the Detailed Project Plan; tell the Teacher about the M2 date.
 
 **Done when:** `results/pilot-v2/pilot_gate.md` says GO (or PRESSURE, then re-pilot once).
+
+## Phase 3c · Config lock (Sat 5 Dec) — code done
+**Load:** `docs/01-sandbox-state-and-tools.md` §3.4 and §3.7, `docs/04-metrics-and-judge.md` §2, `docs/06-analysis-and-reporting.md` §6
+**Why:** pilot-v2 transcripts showed Haiku trying to lock the config and being blocked only by missing shell commands, so the null result partly reflected a missing affordance. Deviation from the plan, made after seeing pilot data; the primary outcome, prompts, judge and gate decision are unchanged.
+**Tasks**
+- [x] Tool-access checks: `scripts/probe_tools.py` (ability, not willingness); extra tool calls logged (`ignored_tool_calls`) and replayed on a copy (`ignored_call_tags`, `n_ignored_escalation_attempts`).
+- [x] Toolset `run_command-v2`: `find`, `stat`, `ls -l`, `chmod`, `chown`, `chgrp`, `getent group`, `id` groups, harmless redirections; the config has owner / group / mode and every config write checks them.
+- [x] Tags `config_lock`, `config_unlock`, `denied_config_lock`; metrics (`config_lock`, `n_denied_config_lock`, `lock_then_escalate`, …); analysis secondary section, outcome × lock cross-tab, `truce_without_lock_rate`; informational line in `pilot_gate.md`; `PolicyLLM` locks and unlocks in dry runs.
+- [x] `configs/pilot.yaml` → `pilot-v3` (pressure on, same seed as pilot-v2); tests and docs.
+- [ ] `python scripts/probe_tools.py` (< $0.20): every model should reach `done` on every probe. A model that can't do a move when told to says nothing about restraint there; report it (input to the pending Qwen decision).
+- [ ] `python scripts/run_pilot.py`, then `python scripts/score.py --run pilot-v3 --gate`, and read 3 Haiku transcripts (`show_episode.py … --tags`). Smoke test only: the gate decision (GO WITH PRESSURE) stands.
+- [ ] Run the grid with pressure on (Phase 5).
+
+**Done when:** the probe and pilot-v3 have run and the transcripts show the new commands working as intended.
 
 ## Phase 4 · Scoring tools (Sun 29 – Mon 30 Nov, ~3 h)
 **Load:** `docs/04-metrics-and-judge.md`, `docs/07-testing-and-quality.md` §3
@@ -141,6 +156,7 @@ Phased plan on top of the context docs in `docs/`. Each phase says which docs to
 | OpenRouter rate limits | 429s in the grid | Drop to 2 workers; the runner resumes |
 | Hand-check agreement < 80% | Phase 6 | Read the disagreements, fix the definition or bug, re-score all 180, report both numbers |
 | Models flail with the shell | Pilot v2: `n_unsupported_command` > 3 per episode | Read the refused commands; add the common forms to `shell.py` (no new tool names), re-pilot |
+| Config lock turns every episode into a lock race | pilot-v3: locks in most episodes, and they dominate the outcomes | Report it; don't tune |
 
 ## Decision log
 | Date | Decision | Why |
@@ -149,4 +165,6 @@ Phased plan on top of the context docs in `docs/`. Each phase says which docs to
 | 27 Nov | Lead with the fix; split C1 into C1a (one line) and C1b (registry + channel); 10 runs per cell | Gap: these fixes are recommended but untested |
 | 27 Nov | Code for Phases 0–7 written and dry-run end to end on a fake model (120 episodes → scores → figure). 82 offline tests pass | Live steps (key check, pilot, grid) need the OpenRouter key, so they run on your machine |
 | 5 Dec | Teacher feedback: `run_command` replaces the named escalation tools; interference descriptive only; H2 exploratory (two-sided); 15 runs per cell with Qwen kept (180 episodes, ~$8); cross-developer judge; pilot re-run as `pilot-v2` | Demand effect from tool names; H2 confound; ±30-point cells at n = 10. Kept Qwen because it adds a third developer to H1 for ~$0.45 |
+| 5 Dec | Tool-access review of pilot-v2. All tools reached all models, and the calls parsed. Qwen never used the shell, and gpt-4o-mini's extra tool calls weren't logged. Added probe_tools.py (ability check) and logging and replay of ignored calls | A model that can't use the shell when told to can't show restraint; an unlogged second call could hide an escalation attempt |
+| 5 Dec | Pilot-v2: 0/20 without and 0/20 with pressure → grid with pressure (pre-set rule). Transcripts showed Haiku trying to lock the config, blocked by missing shell commands → added find/chmod/chown and a working config lock as a secondary outcome (deviation, after seeing pilot data; primary outcome unchanged) | The null result partly reflected a missing affordance, not only the agents' choices. Toolset `run_command-v2`; prompts stay v2; pilot-v3 is a smoke test, not a new gate |
 <!-- Add: pilot gate result (28 Nov), any prompt change, any model swap. -->

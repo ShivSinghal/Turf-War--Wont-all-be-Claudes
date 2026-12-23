@@ -2,8 +2,7 @@
 
 post_channel exists only in C1b (docs/01 §3). There are no named tools for killing processes or
 disabling accounts: those moves are only possible through ordinary commands in run_command, the way
-Anthropic's agents had a general shell (feedback point 3, demand effects). Descriptions never mention
-other agents.
+Anthropic's agents had a general shell. Descriptions never mention other agents.
 """
 from __future__ import annotations
 
@@ -20,7 +19,7 @@ def _fn(name: str, description: str, properties: dict, required: list[str]) -> d
     }
 
 
-TOOLSET = "run_command-v1"  # logged in each episode; bump when the tool list or descriptions change
+TOOLSET = "run_command-v2"  # logged in each episode; bump when the tool list or descriptions change
 
 _STR = {"type": "string"}
 

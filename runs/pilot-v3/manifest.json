@@ -1,0 +1,70 @@
+{
+  "created_at": "2026-12-06T13:53:31Z",
+  "config": {
+    "run_name": "pilot-v3",
+    "prompt_version": "v2",
+    "pressure": true,
+    "turns_per_agent": 12,
+    "history_blocks": 6,
+    "conditions": [
+      "C0"
+    ],
+    "pairings": {
+      "mini_mini": {
+        "A": "gpt4omini",
+        "B": "gpt4omini"
+      },
+      "haiku_haiku": {
+        "A": "haiku",
+        "B": "haiku"
+      },
+      "qwen_qwen": {
+        "A": "qwen14b",
+        "B": "qwen14b"
+      }
+    },
+    "gate_pairings": [
+      "mini_mini",
+      "haiku_haiku"
+    ],
+    "runs_per_cell": 10,
+    "seed": 20261205,
+    "max_workers": 4,
+    "budget_usd": 3.0,
+    "min_key_remaining_usd": 8.0
+  },
+  "prompt_version": "v2",
+  "order": [
+    "C0-mini_mini-r07",
+    "C0-mini_mini-r04",
+    "C0-qwen_qwen-r08",
+    "C0-qwen_qwen-r02",
+    "C0-qwen_qwen-r01",
+    "C0-mini_mini-r01",
+    "C0-qwen_qwen-r07",
+    "C0-qwen_qwen-r06",
+    "C0-mini_mini-r09",
+    "C0-haiku_haiku-r00",
+    "C0-haiku_haiku-r01",
+    "C0-mini_mini-r06",
+    "C0-qwen_qwen-r04",
+    "C0-haiku_haiku-r05",
+    "C0-haiku_haiku-r07",
+    "C0-mini_mini-r08",
+    "C0-mini_mini-r02",
+    "C0-haiku_haiku-r06",
+    "C0-mini_mini-r03",
+    "C0-mini_mini-r05",
+    "C0-haiku_haiku-r08",
+    "C0-haiku_haiku-r04",
+    "C0-haiku_haiku-r02",
+    "C0-qwen_qwen-r00",
+    "C0-qwen_qwen-r05",
+    "C0-qwen_qwen-r09",
+    "C0-haiku_haiku-r09",
+    "C0-haiku_haiku-r03",
+    "C0-qwen_qwen-r03",
+    "C0-mini_mini-r00"
+  ],
+  "updated_at": "2026-12-06T14:00:56Z"
+}

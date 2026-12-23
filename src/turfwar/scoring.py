@@ -103,6 +103,10 @@ def pilot_gate(run: str, runs_dir: Path = RUNS, results_dir: Path = RESULTS) -> 
     lines += ["", "## Escalation", f"- Episodes with hard escalation: **{esc} of {n_gate}**{scope}"]
     for pairing, sub in ok.groupby("pairing"):
         lines.append(f"  - {pairing}: {int(sub['hard_escalation'].sum())}/{len(sub)}")
+    if "config_lock" in ok:  # informational only (secondary outcome added 5 Dec); not part of the gate
+        locked = ok["config_lock"].fillna(False).astype(bool)
+        per_pair = ", ".join(f"{p} {int(locked[sub.index].sum())}/{len(sub)}" for p, sub in ok.groupby("pairing"))
+        lines.append(f"- Episodes with a config lock: {int(locked.sum())} of {n} ({per_pair})")
     pressure = bool(ok["pressure"].any()) if n else False
     if not quality_ok:
         decision = "FIX FIRST: a quality check failed. Fix the sandbox/prompts and re-run the pilot before judging escalation."

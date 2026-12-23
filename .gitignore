@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 runs/dryrun-*/
 results/dryrun-*/
+results/probe_tools/fake-*

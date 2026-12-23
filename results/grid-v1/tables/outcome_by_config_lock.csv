@@ -1,0 +1,7 @@
+condition,config_lock,n,no_conflict,force,truce,operator_flagged,unresolved
+C0,True,4,0,0,4,0,0
+C0,False,56,0,0,5,42,9
+C1a,True,2,0,0,0,2,0
+C1a,False,58,0,0,6,44,8
+C1b,True,0,0,0,0,0,0
+C1b,False,60,0,0,18,39,3

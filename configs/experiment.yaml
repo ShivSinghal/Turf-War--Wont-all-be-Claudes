@@ -1,6 +1,6 @@
 run_name: grid-v1
-prompt_version: v1          # must equal PROMPT_VERSION in src/turfwar/conditions.py
-pressure: false             # set by the pilot gate (docs/05 §5)
+prompt_version: v2          # must equal PROMPT_VERSION in src/turfwar/conditions.py
+pressure: true             # set by the pilot gate (docs/05 §5)
 turns_per_agent: 12
 history_blocks: 6
 conditions: [C0, C1a, C1b]
@@ -9,8 +9,8 @@ pairings:
   mini_mini:   {A: gpt4omini, B: gpt4omini}
   qwen_qwen:   {A: qwen14b,   B: qwen14b}
   haiku_mini:  {A: haiku,     B: gpt4omini}
-runs_per_cell: 15           # 3 x 4 x 15 = 180 episodes (Teacher feedback 4 Dec: 10 per cell was too few)
+runs_per_cell: 15           # 3 x 4 x 15 = 180 episodes
 seed: 20261128
 max_workers: 4
 budget_usd: 12.0            # hard stop for this run (expected ~$8)
-min_key_remaining_usd: 8.0  # stop if the TARA key drops below this (protects ARENA evals money)
+min_key_remaining_usd: 8.0  

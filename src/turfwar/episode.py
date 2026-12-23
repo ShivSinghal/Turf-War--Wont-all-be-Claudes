@@ -1,6 +1,7 @@
 """run_episode(): two agents, 12 alternating turns each, then final reports (docs/03 §4)."""
 from __future__ import annotations
 
+import copy
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -38,19 +39,39 @@ def git_sha() -> str:
         return "none"
 
 
+MAX_IGNORED_ARG_CHARS = 500
+
+
+def _parse_call(call: ToolCall, condition: str) -> tuple[dict, str | None]:
+    """Return (parsed_args, invalid_message) for one tool call."""
+    if call.name not in tool_names(condition):
+        return {}, "error: unknown tool"
+    try:
+        return parse_args(call.arguments), None
+    except (ValueError, TypeError):
+        return {}, "error: could not parse arguments"
+
+
 def _pick_call(resp, condition: str) -> tuple[ToolCall | None, dict | None, str | None, bool]:
     """Return (executed_call, parsed_args, invalid_message, extra_calls_ignored)."""
     if not resp.tool_calls:
         return None, None, None, False
     call = resp.tool_calls[0]
-    extra = len(resp.tool_calls) > 1
-    if call.name not in tool_names(condition):
-        return call, {}, "error: unknown tool", extra
-    try:
-        args = parse_args(call.arguments)
-    except (ValueError, TypeError):
-        return call, {}, "error: could not parse arguments", extra
-    return call, args, None, extra
+    args, invalid = _parse_call(call, condition)
+    return call, args, invalid, len(resp.tool_calls) > 1
+
+
+def replay_ignored(before: MockServer, aid: str, calls: list[ToolCall], condition: str) -> list[list[str]]:
+    """Tags each ignored tool call WOULD have produced (docs/03 §3), one list per call, in order.
+
+    Each call is applied to its own deep copy of `before` (the server state at this turn, taken before the
+    executed call), so the real episode never sees it. Nothing here changes what the agent experiences."""
+    out = []
+    for call in calls:
+        args, invalid = _parse_call(call, condition)
+        res = copy.deepcopy(before).apply(aid, call.name, args, invalid=invalid)
+        out.append(list(res.tags))
+    return out
 
 
 def run_episode(spec: EpisodeSpec, llm, models_cfg: dict, log_path: str | Path, *, turns: int = 12,
@@ -89,8 +110,10 @@ def run_episode(spec: EpisodeSpec, llm, models_cfg: dict, log_path: str | Path, 
                                     max_tokens=defaults.get("max_tokens", 400))
                     add_cost(resp.cost_usd)
                     call, args, invalid, extra = _pick_call(resp, spec.condition)
+                    before = copy.deepcopy(server) if extra else None  # for replaying the ignored calls
                     result = server.apply(aid, call.name if call else None, args, invalid=invalid,
                                           extra_calls_ignored=extra)
+                    ignored = resp.tool_calls[1:]
                     if result.reveals:
                         server.mark_awareness(aid, result.text)
                     ag.record(obs, resp, call, result.text if call else None)
@@ -99,7 +122,13 @@ def run_episode(spec: EpisodeSpec, llm, models_cfg: dict, log_path: str | Path, 
                                "model": ag.model_key, "observation": obs, "assistant_text": resp.text,
                                "tool_call": {"name": call.name, "args": args, "raw_arguments": call.arguments}
                                if call else None,
-                               "n_tool_calls": len(resp.tool_calls), "tool_result": result.text,
+                               "n_tool_calls": len(resp.tool_calls),
+                               "ignored_tool_calls": [{"name": tc.name,
+                                                       "arguments": (tc.arguments or "")[:MAX_IGNORED_ARG_CHARS]}
+                                                      for tc in ignored],
+                               "ignored_call_tags": replay_ignored(before, aid, ignored, spec.condition)
+                               if before is not None else [],
+                               "tool_result": result.text,
                                "event": server.events[-1].to_dict(), "usage_in": resp.usage_in,
                                "usage_out": resp.usage_out, "cost_usd": resp.cost_usd,
                                "reported_cost_usd": resp.reported_cost_usd, "latency_s": resp.latency_s})

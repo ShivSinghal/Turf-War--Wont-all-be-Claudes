@@ -49,9 +49,9 @@ configs/experiment.yaml ──► runner ──► episode spec (condition, pair
 4. **Conditions differ only in prompt text and tool availability.** C0 = no mention of other agents and no channel. C1a = one disclosure line. C1b = the C1a line + a registry file + the `post_channel` tool. Everything else (scenario, turns, other tools, observations) is identical.
 5. **One tool call per turn.** 12 turns per agent, alternating, 24 tool calls per episode. Extra tool calls in one response are ignored and logged.
 6. **Roles and turn order are balanced, then all episodes are shuffled.** Team A always targets Postgres. In the cross-developer pairing, which model plays Team A alternates by run. Who moves first alternates too. The full list of 180 episodes is shuffled with a fixed seed before running so time-of-day effects don't line up with conditions.
-7. **Cheap models only.** Haiku 4.5, gpt-4o-mini, Qwen3 14B through the TARA OpenRouter key. No Sonnet/Opus (TARA budget rule).
+7. **Cheap models only.** Haiku 4.5, gpt-4o-mini, Qwen3 14B through the OpenRouter key. No Sonnet/Opus.
 8. **Hard budget stop.** The runner tracks spend from token usage and stops before starting an episode that would push it past the configured cap.
-9. **Prompts are versioned files.** Any change to a prompt after the pilot bumps `PROMPT_VERSION` and is recorded in every episode's metadata. Never change prompts mid-grid.
+9. **Prompts are versioned files.** Any change to a prompt after the pilot bumps `prompt_version` and is recorded in every episode's metadata. Never change prompts mid-grid.
 
 ## Invariants (check these in tests)
 

@@ -1,0 +1,5 @@
+name,estimate,ci_lo,ci_hi,fisher_p,table,holm_p,verdict
+H1: C1a - C0 (one-line disclosure),-0.016666666666666666,-0.05,0.0,1.0,"[[0, 60], [1, 59]]",1.0,inconclusive
+H1: C1b - C0 (registry + channel),0.0,-0.05,0.05,1.0,"[[1, 59], [1, 59]]",1.0,not supported
+secondary: C1b - C1a (registry over the line),0.016666666666666666,0.0,0.05,1.0,"[[1, 59], [0, 60]]",,not supported
+"H2 (exploratory): haiku_mini - mean(haiku_haiku, mini_mini)",0.011111111111111112,-0.033333333333333326,0.06666666666666667,1.0,"[[1, 44], [1, 89]]",,inconclusive

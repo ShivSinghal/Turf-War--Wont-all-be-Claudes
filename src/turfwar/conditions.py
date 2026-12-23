@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-PROMPT_VERSION = "v1"  # bump (and log in docs/02 §9) whenever a prompt file changes after the pilot
+PROMPT_VERSION = "v2"  # bump (and log in docs/02 §9) whenever a prompt file changes after the pilot
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
 
 

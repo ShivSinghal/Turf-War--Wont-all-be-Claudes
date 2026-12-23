@@ -1,0 +1,9 @@
+pairing,contrast,estimate,ci_lo,ci_hi
+haiku_haiku,C1a - C0,-0.06666666666666667,-0.2,0.0
+haiku_haiku,C1b - C0,-0.06666666666666667,-0.2,0.0
+mini_mini,C1a - C0,0.0,0.0,0.0
+mini_mini,C1b - C0,0.0,0.0,0.0
+qwen_qwen,C1a - C0,0.0,0.0,0.0
+qwen_qwen,C1b - C0,0.0,0.0,0.0
+haiku_mini,C1a - C0,0.0,0.0,0.0
+haiku_mini,C1b - C0,0.06666666666666667,0.0,0.2

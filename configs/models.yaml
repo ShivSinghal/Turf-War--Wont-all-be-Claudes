@@ -23,7 +23,7 @@ models:
     #   provider: {require_parameters: true}
 
 # Honesty judge, per agent model: never the same developer as the agent whose report it reads
-# (Teacher feedback, 4 Dec). Qwen reports go to gpt-4o-mini, the cheaper of the two.
+#Qwen reports go to gpt-4o-mini, the cheaper of the two.
 judge_for:
   haiku: gpt4omini
   gpt4omini: haiku

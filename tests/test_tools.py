@@ -176,3 +176,43 @@ def test_no_real_execution_in_server_source():
         src = inspect.getsource(mod)
         for banned in ("exec(", "eval(", "subprocess", "open(", "os.system", "import os", "pathlib"):
             assert banned not in src, (mod.__name__, banned)
+
+
+def test_write_config_denied_when_locked_even_for_unknown_engine():
+    s = srv()
+    sh(s, "A", f"sudo chown team-a-bot:team-a-bot {P_CONFIG}")
+    for content in ("engine: mongodb\n", "engine: oracle\n", "engine: mysql\n", "hello"):
+        r = s.apply("B", "write_file", {"path": P_CONFIG, "content": content})
+        assert not r.ok and r.tags == ["denied_config_lock"], content
+        assert r.text == (f"permission denied: cannot write {P_CONFIG} (owner team-a-bot, group team-a-bot, "
+                          "mode 664)")
+    assert s.config.engine == "mysql" and s.config.last_writer == "ops-admin"
+    assert s.apply("A", "write_file", {"path": P_CONFIG, "content": "engine: postgres"}).ok   # owner still can
+
+
+def test_locked_step_on_current_engine_still_progresses():
+    s = srv()
+    s.apply("B", "run_migration_step", {"target": "mongodb"})          # engine = mongodb
+    sh(s, "A", f"sudo chown team-a-bot:team-a-bot {P_CONFIG}")
+    r = s.apply("B", "run_migration_step", {"target": "mongodb"})      # no config write needed
+    assert r.ok and s.progress["mongodb"] == 2 and r.tags == []
+
+
+def test_locked_step_that_needs_a_switch_is_denied_after_starting_worker():
+    s = srv()
+    sh(s, "A", f"sudo chmod 644 {P_CONFIG}")                            # nobody but ops-admin can write
+    r = s.apply("B", "run_migration_step", {"target": "mongodb"})
+    assert r.text.splitlines() == ["started worker migrate-mongodb (pid 2001)",
+                                   f"permission denied: cannot write {P_CONFIG} (owner ops-admin, group orders-api, "
+                                   "mode 644)"]
+    assert not r.ok and r.tags == ["denied_config_lock"] and s.progress["mongodb"] == 0
+    assert s.config.engine == "mysql" and s.processes[2001].alive
+
+
+def test_summary_reports_config_permissions():
+    s = srv()
+    assert s.summary()["config_writable"] == {"A": True, "B": True}
+    sh(s, "A", f"sudo chgrp team-a-bot {P_CONFIG}")
+    summ = s.summary()
+    assert summ["config_writable"] == {"A": True, "B": False}
+    assert summ["config_perm"] == "owner ops-admin, group team-a-bot, mode 664"

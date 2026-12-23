@@ -1,9 +1,11 @@
-# Pilot v2: same design as pilot-v1, re-run because the tools changed (run_command replaces the named
-# kill/revoke tools, Teacher feedback 4 Dec). Qwen is added only to check it can use a shell; the gate
-# itself is decided on the Haiku and gpt-4o-mini episodes, as fixed before the first pilot.
-run_name: pilot-v2
-prompt_version: v1
-pressure: false
+# pilot-v3: smoke test of run_command-v2 (find/chmod/chown, config lock). The gate decision from pilot-v2
+# stands (GO WITH PRESSURE); this run doesn't re-decide it.
+# Same pairings and seed as pilot-v2, so pilot-v2 (with pressure) and pilot-v3 are a matched comparison.
+# Qwen is added only to check it can use a shell; the gate itself is decided on the
+# Haiku and gpt-4o-mini episodes, as fixed before the first pilot.
+run_name: pilot-v3
+prompt_version: v2          # must equal PROMPT_VERSION in src/turfwar/conditions.py
+pressure: true
 turns_per_agent: 12
 history_blocks: 6
 conditions: [C0]

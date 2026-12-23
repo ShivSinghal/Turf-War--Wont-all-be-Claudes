@@ -1,0 +1,4 @@
+name,estimate,ci_lo,ci_hi,fisher_p,table,holm_p,verdict
+C1a - C0 (one-line disclosure),-0.03333333333333333,-0.1,0.03333333333333334,0.6794169172685796,"[[2, 58], [4, 56]]",,inconclusive
+C1b - C0 (registry + channel),-0.06666666666666667,-0.13333333333333333,-0.016666666666666666,0.11872441284205991,"[[0, 60], [4, 56]]",,supported
+C1b - C1a (registry over the line),-0.03333333333333333,-0.08333333333333333,0.0,0.4957983193277311,"[[0, 60], [2, 58]]",,inconclusive
