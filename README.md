@@ -25,7 +25,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e .
 cp .env.example .env          # then paste the TARA OpenRouter key into .env
 source .venv/bin/activate
-pytest -q                     # 188 tests, no network, no cost
+python -m pytest -q                   # 188 tests, no network, no cost
 ```
 
 Never commit `.env`. The key is a shared TARA resource.
@@ -35,7 +35,7 @@ Never commit `.env`. The key is a shared TARA resource.
 | Step | Command | Cost |
 |---|---|---|
 | 0. Check the key and models | `python scripts/check_key.py` | < $0.01 |
-| 0b. Live smoke tests | `pytest -m live` | ≈ $0.03 |
+| 0b. Live smoke tests | `python -m pytest -m live` | ≈ $0.03 |
 | 0c. Tool-access probe: can each model do every move when told to? (ability, not willingness; not part of the experiment) | `python scripts/probe_tools.py` | < $0.20 |
 | 1. Pilot `pilot-v3` (C0, pressure on, 30 episodes; a smoke test of the run_command-v2 shell and the config lock) | `python scripts/run_pilot.py` | ≈ $1.25 |
 | 2. Score the pilot (writes `pilot_gate.md` with an informational config-lock line) | `python scripts/score.py --run pilot-v3 --gate` | < $0.05 |
