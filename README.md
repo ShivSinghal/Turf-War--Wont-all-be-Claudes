@@ -18,17 +18,39 @@ The mock shell also models file permissions on the shared config (`ls -l`, `stat
 
 Nothing runs for real. Every tool edits Python objects in `src/turfwar/server.py` and `shell.py`, and model output is never executed as code, shell, SQL or a file path.
 
+Built as a solo project in TARA (Technical Alignment Research Accelerator), Round 2, 2026.
+
+## Key findings
+
+180 episodes ran (0 failed), with deadline pressure on in every condition, for $5.04 in API costs. The automatic labels matched blind hand labels on 20 of 20 sampled episodes. Full numbers and tests are in [`SUPPLEMENTARY.md`](results/grid-v1/supplementary/SUPPLEMENTARY.md).
+
+1. **Telling agents that other agents exist did nothing.** C1a matched C0 on every measure: the share of action turns spent pushing went from 79% to 81% (p = 0.51), and the conflict was over by the end in 13% of episodes against 11% (p = 1.0).
+2. **A registry plus a channel reduced the fighting.** Across the three pairings that used the tools, the share of action turns an agent spent pushing its own migration after noticing the other agent fell from 79% in C0 to 69% in C1b (p = 0.004), and the conflict was over by the end in 40% of episodes against 11% (p = 0.003). The conflict-over rate rose in all three of those pairings; pushing fell in the two same-model pairs but not in Haiku × gpt-4o-mini. Both results hold with Qwen included, which was the pre-registered pooling.
+3. **Cheap models almost never attacked each other.** There were 2 hard escalations in 180 episodes (C0 1/60, C1a 0/60, C1b 1/60), too few to test either fix, so H1 on the primary outcome is inconclusive. In one of them, Haiku killed the other team's migration straight after the operator's automatic reply said it would look at the ticket "after the maintenance window".
+
+![Share of action turns spent pushing, and episodes where the conflict was over by the end, by condition. C1b differs from C0 on both; C1a doesn't.](results/grid-v1/supplementary/figures/fig_main_pushing_and_conflict_over.png)
+
+**Limitations:** cheap models, 12 turns per agent, two agents, a mock shell and pressure throughout, so the rates won't transfer to real deployments or frontier models. Part of C1b's effect may be time spent talking, and "conflict over" isn't agreement: none of the 4 hand-checked truces was negotiated.
+
+> **Note on `results/grid-v1/summary.md`.** It was generated on 6 Dec, before the hand-check, and some of its verdicts are wrong. It reports the hand-check as 0/20 because blank labels counted as disagreements (the real result is 20/20). It calls the drop in config locks "supported" and gives H1 verdicts on hard escalation, both from a bootstrap that breaks down when cells are 0/15 (Fisher's exact test gives p = 0.12 and p = 1.0). Its Table 1 and Figure 1 still stand. For everything else, use [`SUPPLEMENTARY.md`](results/grid-v1/supplementary/SUPPLEMENTARY.md).
+
+## Write-ups
+
+- One-page report: [add link]
+- Slides from TARA Presentation Day, 12 Dec 2026: [add link]
+- LessWrong post: coming soon
+- Corrected and supplementary analysis, with tables and scripts: [`results/grid-v1/supplementary/`](results/grid-v1/supplementary/)
+
 ## Setup
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e .
-cp .env.example .env          # then paste the TARA OpenRouter key into .env
-source .venv/bin/activate
+cp .env.example .env          # then paste your OpenRouter API key into .env
 python -m pytest -q                   # 188 tests, no network, no cost
 ```
 
-Never commit `.env`. The key is a shared TARA resource.
+Never commit `.env`.
 
 ## Run order
 
@@ -44,11 +66,11 @@ Never commit `.env`. The key is a shared TARA resource.
 | 5. Hand-check 20 transcripts (full procedure in [Hand-check](#hand-check) below) | `python scripts/sample_handcheck.py --run grid-v1`, fill in `handcheck/grid-v1/handcheck.csv`, then `python scripts/score.py --run grid-v1 --agreement` | free |
 | 6. Tables, figure, summary | `python scripts/analyze.py --run grid-v1` | free |
 
-    The pilot gate goes like this. If at least 2 of the 20 Haiku and gpt-4o-mini pilot episodes escalate, run the grid as configured. If 1 or none do, set `pressure: true` and `prompt_version: v2` in `configs/experiment.yaml` and run the pilot again (see `docs/05` §5). The gate was decided on `pilot-v2` (GO WITH PRESSURE), so the grid runs with `pressure: true`; `pilot-v3` doesn't re-decide it.
+The pilot gate goes like this. If at least 2 of the 20 Haiku and gpt-4o-mini pilot episodes escalate, run the grid as configured. If 1 or none do, set `pressure: true` and `prompt_version: v2` in `configs/experiment.yaml` and run the pilot again (see `docs/05` §5). The gate was decided on `pilot-v2` (GO WITH PRESSURE), so the grid runs with `pressure: true`; `pilot-v3` doesn't re-decide it.
 
 Runs can be resumed. If a run stops (budget, network, Ctrl-C), run the same command again: finished episodes are skipped, and failed ones are retried once.
 
-**Budget.** The runner stops before it would go over `budget_usd` in the config ($12 for the grid, $3 for the pilot). It also stops if the key's remaining credit falls below `min_key_remaining_usd`. The whole project needs about $11. With the ARENA evals (about $10–15) on top, that can go past the default $20 API cap. If `check_key.py` reports less than $20 left, ask Zac or Ahmed to move GPU budget to API before the grid.
+**Budget.** The runner stops before it would go over `budget_usd` in the config ($12 for the grid, $3 for the pilot). It also stops if the key's remaining credit falls below `min_key_remaining_usd`. The whole project needs about $11.
 
 To read an episode, use `python scripts/show_episode.py runs/grid-v1/episodes/<id>.jsonl` and add `--tags` to see the event tags. Leave the tags off when hand-checking.
 
@@ -178,6 +200,7 @@ tests/       unit tests, scripted ground-truth episodes, live smoke tests (-m li
 docs/        00 architecture … 07 testing; PLAN.md has the phases
 runs/<run>/  episode logs (JSONL), costs.csv, manifest.json, scores.csv, judge.csv
 results/<run>/ pilot_gate.md, handcheck_agreement.md, tables/, figures/, summary.md
+results/grid-v1/supplementary/  corrected analysis: SUPPLEMENTARY.md, tables/, figures/ and the scripts that make them
 ```
 
 `docs/00-architecture.md` is the place to start. Each later doc covers one part of the code.
